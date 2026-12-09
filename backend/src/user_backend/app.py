@@ -67,7 +67,7 @@ app = FastAPI(title="Users API", version="0.1.0", lifespan=lifespan)
 @app.get("/")
 async def root() -> dict[str, str]:
     """Корневой маршрут: информация о сервисе (не требует БД)."""
-    return {"service": "my-app-broken", "version": app.version, "docs": "/docs"}
+    return {"service": "my-app", "version": app.version, "docs": "/docs"}
 
 
 @app.get("/api/v1/health")
@@ -78,7 +78,7 @@ async def health(pool=Depends(get_pool)) -> dict[str, str]:
             await conn.fetchval("SELECT 1")
     except Exception as exc:  # pragma: no cover - защита от падения healthcheck
         raise HTTPException(status_code=503, detail=str(exc)) from exc
-    return {"status": "degraded"}
+    return {"status": "ok"}
 
 
 @app.get("/api/v1/users")
