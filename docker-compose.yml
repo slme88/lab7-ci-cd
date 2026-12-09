@@ -1,0 +1,39 @@
+services:
+  api:
+    build: .
+    environment:
+      POSTGRES_USER: lab6_user
+      POSTGRES_PASSWORD: lab6_pass
+      POSTGRES_DB: lab6_db
+      POSTGRES_HOST: db
+      POSTGRES_PORT: 5432
+      API_PORT: 8000
+    ports:
+      - "8002:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - backend
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: lab6_user
+      POSTGRES_PASSWORD: lab6_pass
+      POSTGRES_DB: lab6_db
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - backend
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lab6_user -d lab6_db"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+networks:
+  backend:
+
+volumes:
+  pgdata:
